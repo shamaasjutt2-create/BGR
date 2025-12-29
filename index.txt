@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Background Remover</title>
+    
+    <style>
+        /* CSS STYLES */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #eef2f7;
+            margin: 0;
+        }
+
+        .container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        h1 { color: #333; margin-bottom: 0.5rem; }
+        p { color: #666; margin-bottom: 1.5rem; }
+
+        .upload-section {
+            border: 2px dashed #007bff;
+            padding: 20px;
+            border-radius: 10px;
+            background: #f8fbff;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-section:hover { background: #f0f7ff; }
+
+        #status {
+            margin: 15px 0;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .result-area {
+            margin-top: 20px;
+            border-radius: 8px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Checkerboard for transparency visibility */
+            background-image: linear-gradient(45deg, #ddd 25%, transparent 25%), 
+                              linear-gradient(-45deg, #ddd 25%, transparent 25%), 
+                              linear-gradient(45deg, transparent 75%, #ddd 75%), 
+                              linear-gradient(-45deg, transparent 75%, #ddd 75%);
+            background-size: 20px 20px;
+            border: 1px solid #ccc;
+            overflow: hidden;
+        }
+
+        #output {
+            max-width: 100%;
+            height: auto;
+            display: none;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #28a745;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 600;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>BG Remover</h1>
+        <p>Local AI-powered background removal</p>
+        
+        <div class="upload-section" onclick="document.getElementById('upload').click()">
+            <input type="file" id="upload" accept="image/*" hidden>
+            <span>Click to Upload Image</span>
+        </div>
+
+        <div id="status">Ready</div>
+        
+        <div class="result-area">
+            <img id="output" alt="Result">
+        </div>
+
+        <a id="download" class="btn">Download PNG</a>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@imgly/background-removal@latest/dist/bundle.js"></script>
+
+    <script>
+        /* JAVASCRIPT LOGIC */
+        const uploadInput = document.getElementById('upload');
+        const outputImg = document.getElementById('output');
+        const statusText = document.getElementById('status');
+        const downloadBtn = document.getElementById('download');
+
+        uploadInput.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Reset UI
+            statusText.innerText = "Processing... (Downloading AI models on first use)";
+            outputImg.style.display = "none";
+            downloadBtn.style.display = "none";
+
+            try {
+                // Call the library function
+                const blob = await imglyRemoveBackground(file);
+                
+                // Convert result to URL
+                const url = URL.createObjectURL(blob);
+                
+                outputImg.src = url;
+                outputImg.style.display = "block";
+                
+                // Prepare download button
+                downloadBtn.href = url;
+                downloadBtn.download = "no-bg-" + file.name.split('.')[0] + ".png";
+                downloadBtn.style.display = "inline-block";
+                
+                statusText.innerText = "Background Removed!";
+            } catch (error) {
+                console.error(error);
+                statusText.innerText = "Error: Check console or use a local server.";
+            }
+        });
+    </script>
+</body>
+</html>
